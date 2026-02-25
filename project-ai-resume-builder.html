@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Builder — Bhavy Suri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --nav-height: 72px;
+}
+[data-theme="dark"] {
+  --bg-primary: #0a0f1a; --bg-secondary: #111827;
+  --bg-card: rgba(17,24,39,0.7); --bg-glass: rgba(17,24,39,0.5);
+  --border-color: rgba(255,255,255,0.06);
+  --text-primary: #f0f2f5; --text-secondary: #94a3b8; --text-muted: #64748b;
+  --accent: #3b82f6; --accent-glow: rgba(59,130,246,0.15);
+  --accent-soft: rgba(59,130,246,0.08);
+  --gold: #f59e0b; --gold-glow: rgba(245,158,11,0.12);
+  --gradient-hero: linear-gradient(135deg,#0a0f1a 0%,#111827 50%,#0f172a 100%);
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.3); --shadow-hover: 0 12px 40px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg-primary: #fafbfc; --bg-secondary: #ffffff;
+  --bg-card: rgba(255,255,255,0.8); --bg-glass: rgba(255,255,255,0.6);
+  --border-color: rgba(0,0,0,0.06);
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --accent: #2563eb; --accent-glow: rgba(37,99,235,0.1);
+  --accent-soft: rgba(37,99,235,0.05);
+  --gold: #d97706; --gold-glow: rgba(217,119,6,0.08);
+  --gradient-hero: linear-gradient(135deg,#fafbfc 0%,#f1f5f9 50%,#e2e8f0 100%);
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.06); --shadow-hover: 0 12px 40px rgba(0,0,0,0.1);
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body); background: var(--bg-primary);
+  color: var(--text-primary); line-height: 1.7;
+  transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  overflow-x: hidden;
+}
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-height); display: flex; align-items: center;
+  justify-content: space-between; padding: 0 clamp(24px,5vw,80px);
+  background: var(--bg-glass); backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-color);
+}
+.nav-logo {
+  font-family: var(--font-display); font-size: 1.3rem; font-weight: 700;
+  color: var(--text-primary); text-decoration: none; letter-spacing: -0.02em;
+}
+.nav-logo span { color: var(--accent); }
+.theme-toggle {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color);
+  background: var(--bg-card); cursor: pointer; display: flex; align-items: center;
+  justify-content: center; font-size: 1.1rem; transition: all 0.3s var(--ease-out);
+  color: var(--text-secondary);
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---- PAGE LAYOUT ---- */
+.project-page { padding-top: var(--nav-height); }
+
+/* ---- HERO ---- */
+.project-hero {
+  min-height: 55vh; display: flex; align-items: center;
+  background: var(--gradient-hero); padding: 80px clamp(24px,5vw,80px) 60px;
+}
+.project-hero-inner { max-width: 860px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.85rem; font-weight: 600; color: var(--text-muted);
+  text-decoration: none; margin-bottom: 32px; transition: color 0.3s;
+}
+.back-link:hover { color: var(--accent); }
+.hero-emoji { font-size: 4rem; margin-bottom: 20px; display: block; }
+.project-hero h1 {
+  font-family: var(--font-display); font-size: clamp(2.2rem,5vw,3.8rem);
+  font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 16px;
+}
+.project-hero p {
+  font-size: 1.1rem; color: var(--text-secondary); max-width: 600px;
+  line-height: 1.8; margin-bottom: 28px;
+}
+.hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.tag {
+  padding: 4px 14px; border-radius: 100px; font-size: 0.75rem; font-weight: 600;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(59,130,246,0.12);
+}
+.tag-wip {
+  background: var(--gold-glow); color: var(--gold); border: 1px solid rgba(245,158,11,0.2);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s var(--ease-out);
+  text-decoration: none; border: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,130,246,0.3); }
+.btn-outline {
+  background: transparent; color: var(--text-primary); border: 1px solid var(--border-color);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ---- CONTENT SECTION ---- */
+.project-content {
+  max-width: 860px; margin: 0 auto;
+  padding: 72px clamp(24px,5vw,80px);
+}
+.content-block { margin-bottom: 60px; }
+.content-block h2 {
+  font-family: var(--font-display); font-size: 1.6rem; font-weight: 700;
+  margin-bottom: 20px; letter-spacing: -0.02em;
+}
+.content-block p { font-size: 0.97rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 14px; }
+.content-block ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.content-block ul li {
+  position: relative; padding-left: 20px;
+  font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7;
+}
+.content-block ul li::before {
+  content: ''; position: absolute; left: 0; top: 11px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+}
+
+/* ---- STATUS BANNER ---- */
+.status-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px 24px; border-radius: var(--radius);
+  background: var(--gold-glow); border: 1px solid rgba(245,158,11,0.2);
+  margin-bottom: 40px;
+}
+.status-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--gold);
+  animation: pulse 2s infinite; flex-shrink: 0;
+}
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+.status-banner p { font-size: 0.9rem; color: var(--gold); font-weight: 500; }
+
+/* ---- SCREENSHOTS ---- */
+.screenshots-grid { display: grid; gap: 20px; }
+.screenshot-placeholder {
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+.screenshot-window {
+  background: var(--bg-secondary); padding: 12px 16px;
+  display: flex; align-items: center; gap: 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.dot-red { background: #ff5f57; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green { background: #28c840; }
+.screenshot-body {
+  height: 260px; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, transparent 100%);
+}
+.screenshot-icon { font-size: 3rem; opacity: 0.5; }
+.screenshot-caption {
+  padding: 14px 20px; font-size: 0.82rem; color: var(--text-muted); font-weight: 500;
+}
+
+/* ---- TECH STACK ---- */
+.tech-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 16px; }
+.tech-card {
+  padding: 20px 22px; border-radius: var(--radius); display: flex; align-items: center;
+  gap: 14px; background: var(--bg-card); border: 1px solid var(--border-color);
+  transition: all 0.3s var(--ease-out);
+}
+.tech-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.tech-icon { font-size: 1.6rem; }
+.tech-name { font-size: 0.88rem; font-weight: 700; color: var(--text-primary); }
+.tech-role { font-size: 0.75rem; color: var(--text-muted); }
+
+/* ---- FOOTER ---- */
+.footer {
+  padding: 32px clamp(24px,5vw,80px); border-top: 1px solid var(--border-color);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+}
+.footer-text { font-size: 0.82rem; color: var(--text-muted); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 0.82rem; color: var(--text-muted); text-decoration: none; transition: color 0.3s; }
+.footer-links a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">Bhavy<span>.</span></a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☀️</button>
+</nav>
+
+<div class="project-page">
+
+  <!-- HERO -->
+  <section class="project-hero">
+    <div class="project-hero-inner">
+      <a href="index.html#projects" class="back-link">← Back to Projects</a>
+      <span class="hero-emoji">🤖</span>
+      <h1>AI Resume Builder</h1>
+      <p>An AI-powered resume generator that uses large language models to craft tailored, role-specific resumes. Smart content adaptation based on job descriptions, with clean formatting output.</p>
+      <div class="hero-tags">
+        <span class="tag">AI / LLM</span>
+        <span class="tag">Python</span>
+        <span class="tag tag-wip">In Development</span>
+      </div>
+      <div class="hero-buttons">
+        <a href="https://github.com/bhavyee78/AI-Resume-Builder" target="_blank" class="btn btn-primary">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.268 2.75 1.026A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.026 2.747-1.026.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <div class="project-content">
+
+    <div class="status-banner">
+      <div class="status-dot"></div>
+      <p>This project is currently in active development. The repository will be updated as features are built out.</p>
+    </div>
+
+    <!-- Overview -->
+    <div class="content-block">
+      <h2>Overview</h2>
+      <p>AI Resume Builder is a tool designed to eliminate the tedious process of tailoring resumes for every job application. By leveraging large language models, the tool takes a user's experience and a target job description, then generates a polished, role-specific resume that highlights the most relevant skills and achievements.</p>
+      <p>The goal is to produce resumes that feel human-written and genuinely compelling — not generic AI output — by combining structured prompting with context-aware content generation.</p>
+    </div>
+
+    <!-- Planned Features -->
+    <div class="content-block">
+      <h2>Planned Features</h2>
+      <ul>
+        <li>Paste a job description and generate a fully tailored resume in seconds</li>
+        <li>Intelligent keyword matching to improve ATS (Applicant Tracking System) compatibility</li>
+        <li>Multiple output formats: PDF-ready HTML, Markdown, and plain text</li>
+        <li>Section-level control — choose which experience, skills, and projects to include</li>
+        <li>Tone adjustment (formal, concise, technical) based on industry or role type</li>
+        <li>Cover letter generation from the same input context</li>
+      </ul>
+    </div>
+
+    <!-- Screenshots -->
+    <div class="content-block">
+      <h2>Screenshots</h2>
+      <div class="screenshots-grid">
+        <div class="screenshot-placeholder">
+          <div class="screenshot-window">
+            <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+          </div>
+          <div class="screenshot-body">
+            <div class="screenshot-icon">🤖</div>
+            <span style="font-size:0.85rem;color:var(--text-muted);">Input Interface — Coming Soon</span>
+          </div>
+          <div class="screenshot-caption">Resume input and job description paste panel</div>
+        </div>
+        <div class="screenshot-placeholder">
+          <div class="screenshot-window">
+            <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+          </div>
+          <div class="screenshot-body">
+            <div class="screenshot-icon">📄</div>
+            <span style="font-size:0.85rem;color:var(--text-muted);">Output Preview — Coming Soon</span>
+          </div>
+          <div class="screenshot-caption">Generated resume preview with formatting controls</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="content-block">
+      <h2>Tech Stack</h2>
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-icon">🐍</div>
+          <div>
+            <div class="tech-name">Python</div>
+            <div class="tech-role">Core backend</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">🧠</div>
+          <div>
+            <div class="tech-name">LLM API</div>
+            <div class="tech-role">Resume generation</div>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">📄</div>
+          <div>
+            <div class="tech-name">PDF Export</div>
+            <div class="tech-role">Output formatting</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end project-content -->
+</div>
+
+<footer class="footer">
+  <span class="footer-text">© 2026 Bhavy Suri. Built with purpose.</span>
+  <div class="footer-links">
+    <a href="mailto:bhavysuri2409@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/bhavy-suri-pmp-1773a0155/" target="_blank">LinkedIn</a>
+    <a href="index.html">Portfolio</a>
+  </div>
+</footer>
+
+<script>
+const toggle = document.getElementById('themeToggle');
+const html = document.documentElement;
+const saved = localStorage.getItem('theme');
+if (saved) { html.setAttribute('data-theme', saved); toggle.textContent = saved === 'light' ? '🌙' : '☀️'; }
+toggle.addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  toggle.textContent = next === 'light' ? '🌙' : '☀️';
+});
+</script>
+</body>
+</html>
